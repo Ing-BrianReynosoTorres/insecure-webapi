@@ -94,22 +94,23 @@ def Registro():
 	####/ obtener el cuerpo de la peticion
 	if not request.json:
 		return {"R":-1}
-	camposOk = 'uname' in request.json and 'email' in request.json and 'password' in request.json
+	R = 'uname' in request.json and 'email' in request.json and 'password' in request.json
 	# TODO checar si estan vacio los elementos del json
-	if not camposOk:
+	if not R:
 		return {"R":-1}
 	# TODO validar correo en json
 	# TODO Control de error de la DB
+	R = False
 	try:
 		with db.cursor() as cursor:
 			cursor.execute('insert into Usuario values(null,%s,%s,%s)', (request.json['uname'], request.json['email'], hashPassword(request.json['password'])))
-			idNuevo = cursor.lastrowid
+			R = cursor.lastrowid
 			db.commit()
 		db.close()
 	except Exception as e:
 		print(e) 
 		return {"R":-2}
-	return {"R":0,"D":idNuevo}
+	return {"R":0,"D":R}
 
 
 
@@ -134,29 +135,30 @@ def Login():
 	if not request.json:
 		return {"R":-1}
 	######/
-	camposOk = 'uname' in request.json and 'password' in request.json
+	R = 'uname' in request.json and 'password' in request.json
 	# TODO checar si estan vacio los elementos del json
-	if not camposOk:
+	if not R:
 		return {"R":-1}
 	
 	# TODO validar correo en json
 	# TODO Control de error de la DB
+	R = False
 	try:
 		with db.cursor() as cursor:
 			cursor.execute('select id, password from Usuario where uname = %s', (request.json['uname'],))
-			usuario = cursor.fetchall()
+			R = cursor.fetchall()
 	except Exception as e: 
 		print(e)
 		db.close()
 		return {"R":-2}
 	
 	
-	if not usuario:
+	if not R:
 		db.close()
 		return {"R":-3}
 	
-	idLogin = usuario[0][0]
-	passwordGuardado = usuario[0][1]
+	idLogin = R[0][0]
+	passwordGuardado = R[0][1]
 	if not verifyPassword(request.json['password'], passwordGuardado):
 		db.close()
 		return {"R":-3}
@@ -181,24 +183,24 @@ def Login():
 	try:
 		with db.cursor() as cursor:
 			cursor.execute('select id_Usuario from AccesoToken where id_Usuario = %s and token = %s and fecha > (now() - interval 5 minute)', (idLogin, 'OTP:' + str(request.json['otp']).strip()))
-			otpValido = cursor.fetchall()
+			R = cursor.fetchall()
 	except Exception as e:
 		print(e)
 		db.close()
 		return {"R":-5}
-	if not otpValido:
+	if not R:
 		db.close()
 		return {"R":-5}
 
-	token = getToken()
+	T = getToken();
 	try:
-		guardarToken(db, idLogin, token)
+		guardarToken(db, idLogin, T)
 	except Exception as e:
 		print(e)
 		db.close()
 		return {"R":-4}
 	db.close()
-	return {"R":0,"D":token}
+	return {"R":0,"D":T}
 
 """
 /*
@@ -228,9 +230,9 @@ def Imagen():
 	if not request.json:
 		return {"R":-1}
 	######/
-	camposOk = 'name' in request.json and 'data' in request.json and 'ext' in request.json and 'token' in request.json
+	R = 'name' in request.json and 'data' in request.json and 'ext' in request.json and 'token' in request.json
 	# TODO checar si estan vacio los elementos del json
-	if not camposOk:
+	if not R:
 		return {"R":-1}
 	
 	db = conectarBd();
@@ -238,20 +240,21 @@ def Imagen():
 	# Validar si el usuario esta en la base de datos
 	TKN = request.json['token'];
 	
+	R = False
 	try:
 		with db.cursor() as cursor:
 			cursor.execute('select id_Usuario from AccesoToken where token = %s', (TKN,))
-			filaToken = cursor.fetchall()
+			R = cursor.fetchall()
 	except Exception as e: 
 		print(e)
 		db.close()
 		return {"R":-2}
 	
 	
-	if not filaToken:
+	if not R:
 		db.close()
 		return {"R":-4}
-	id_Usuario = filaToken[0][0]
+	id_Usuario = R[0][0]
 	EXTENSIONES = ('png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'txt', 'pdf')
 	ext = request.json['ext']
 	ext = str(ext).strip().lower().lstrip('.')
@@ -307,9 +310,9 @@ def Descargar():
 	if not request.json:
 		return {"R":-1}
 	######/
-	camposOk = 'token' in request.json and 'id' in request.json  
+	R = 'token' in request.json and 'id' in request.json
 	# TODO checar si estan vacio los elementos del json
-	if not camposOk:
+	if not R:
 		return {"R":-1}
 	
 	# TODO validar correo en json
@@ -321,14 +324,15 @@ def Descargar():
 		db.close()
 		return {"R":-1}
 	
+	R = False
 	try:
 		with db.cursor() as cursor:
 			cursor.execute('select id_Usuario from AccesoToken where token = %s limit 1', (TKN,))
-			filaToken = cursor.fetchall()
-		if not filaToken:
+			R = cursor.fetchall()
+		if not R:
 			db.close()
 			return {"R":-2}
-		id_UsuarioToken = filaToken[0][0]
+		id_UsuarioToken = R[0][0]
 	except Exception as e: 
 		print(e)
 		db.close()
@@ -341,19 +345,19 @@ def Descargar():
 	try:
 		with db.cursor() as cursor:
 			cursor.execute('select name, ruta, id_Usuario from Imagen where id = %s', (idImagen,))
-			imagen = cursor.fetchall()
+			R = cursor.fetchall()
 	except Exception as e: 
 		print(e)
 		db.close()
 		return {"R":-3}
-	if not imagen:
+	if not R:
 		db.close()
 		return {"R":-3}
-	if str(imagen[0][2]) != str(id_UsuarioToken):
+	if str(R[0][2]) != str(id_UsuarioToken):
 		db.close()
 		return {"R":-4}
 
-	return static_file(imagen[0][1], Path(".").resolve())
+	return static_file(R[0][1], Path(".").resolve())
 
 if __name__ == '__main__':
     run(host='localhost', port=8080, debug=False)
