@@ -83,4 +83,4 @@ cursor.execute('select name, ruta from Imagen where id = %s', (idImagen,))
 
 Intento de login con `uname: ' OR 1=1 --`  y el servidor responde `{"R": -3}` (antes del parche ese login entregaba el token del primer usuario).
 
-**Categoría OWASP:** A03:2021 - Injection
+**Categoría OWASP:** A05:2025 - Injection
