@@ -83,11 +83,6 @@ cursor.execute('select name, ruta from Imagen where id = %s', (idImagen,))
 
 Intento de login con `uname: ' OR 1=1 --`  y el servidor responde `{"R": -3}` (antes del parche ese login entregaba el token del primer usuario).
 
-**Categoría OWASP:** A05:2025 - Injection
+## Clasificación OWASP
 
-## Clasificación OWASP Top 10:2025
-
-- **Categoría OWASP correspondiente:** A05:2025 - Injection.
-- **Identificador y nombre oficial de la categoría:** [A05:2025 - Injection](https://owasp.org/Top10/2025/A05_2025-Injection/) (OWASP Top 10:2025).
-- **Explicación breve de por qué corresponde a este parche:** El parche corrige la construcción de consultas SQL concatenando/interpolando datos controlados por el usuario (`uname`, `password`, `email`, `token`, `id`) en las rutas `/Registro`, `/Login`, `/Imagen` y `/Descargar`. Esa falta de separación entre datos y comando permite alterar la consulta (SQL injection), exactamente el tipo de falla descrita por A05:2025 (que incluye CWE-89 "SQL Injection" y recomienda consultas parametrizadas/APIs seguras).
-- **Enlace a la documentación oficial que respalda la clasificación:** https://owasp.org/Top10/2025/A05_2025-Injection/
+**Categoría OWASP:** [A05:2025 - Injection](https://owasp.org/Top10/2025/A05_2025-Injection/).

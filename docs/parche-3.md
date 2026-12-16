@@ -68,9 +68,6 @@ id_Usuario = R[0][0]
 
 Registré dos usuarios (A y B); A subió una imagen y B intentó descargarla cambiando el id: el servidor le respondió `{"R": -4}` y no le entregó el archivo, mientras que A sí pudo descargarla normalmente.
 
-## Clasificación OWASP Top 10:2025
+## Clasificación OWASP
 
-- **Categoría OWASP correspondiente:** A01:2025 - Broken Access Control.
-- **Identificador y nombre oficial de la categoría:** [A01:2025 - Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/) (OWASP Top 10:2025).
-- **Explicación breve de por qué corresponde a este parche:** El endpoint `/Descargar` validaba que el token existiera, pero no verificaba que la imagen solicitada perteneciera al usuario autenticado; al cambiar el `id` era posible acceder a recursos de otros usuarios (BOLA/IDOR). Esto es una falla de control de acceso a nivel de objeto, descrita directamente por A01:2025 ("Permitting viewing or editing someone else's account by providing its unique identifier (insecure direct object references)") y mapeada a CWEs como CWE-639/CWE-862/CWE-863.
-- **Enlace a la documentación oficial que respalda la clasificación:** https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/
+**Categoría OWASP:** [A01:2025 - Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/).

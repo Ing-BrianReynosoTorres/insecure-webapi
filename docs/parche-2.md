@@ -73,9 +73,6 @@ La contraseña guardada ahora se ve así: `pbkdf2_sha256$260000$<sal>$<hash>`
 
 Registré un usuario y consulté la base de datos: la contraseña queda guardada empezando con `pbkdf2_sha256$260000$...` (antes eran 32 letras hexadecimales de MD5).
 
-## Clasificación OWASP Top 10:2025
+## Clasificación OWASP
 
-- **Categoría OWASP correspondiente:** A04:2025 - Cryptographic Failures.
-- **Identificador y nombre oficial de la categoría:** [A04:2025 - Cryptographic Failures](https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/) (OWASP Top 10:2025).
-- **Explicación breve de por qué corresponde a este parche:** El parche reemplaza el almacenamiento de contraseñas con MD5 (hash rápido, sin sal, vulnerable a tablas precalculadas/fuerza bruta) por PBKDF2-HMAC-SHA256 con sal aleatoria e iteraciones y comparación en tiempo constante. La vulnerabilidad real es un fallo criptográfico en la protección de credenciales en reposo (algoritmo/hash de contraseña débil y sin sal), que A04:2025 cubre explícitamente (p. ej. CWE-327, CWE-328, CWE-759, CWE-916) y para el cual recomienda funciones de hash de contraseñas adaptativas con factor de trabajo.
-- **Enlace a la documentación oficial que respalda la clasificación:** https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/
+**Categoría OWASP:** [A04:2025 - Cryptographic Failures](https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/).
